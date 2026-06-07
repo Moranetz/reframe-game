@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>REFRAME</title>
+<style>
+  :root{
+    --bg:#0E0F13;
+    --ink:#F4F1EA;
+    --dim:rgba(244,241,234,.56);
+    --faint:rgba(244,241,234,.30);
+    --gold:#E0B36A;
+    --gold-deep:#C9923F;
+    --crimson:#C0564E;
+    --crimson-deep:#8E3B35;
+    --surface-hi:#1D1F26;
+    --surface-lo:#16171C;
+    --hairline:rgba(255,255,255,.07);
+    --inset:inset 0 .5px 0 rgba(255,255,255,.14);
+    --shadow:0 1px 2px hsl(28 35% 4%/.30), 0 4px 10px hsl(28 35% 4%/.30), 0 12px 28px hsl(28 35% 4%/.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;
+    background:#000;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-.01em;
+  }
+  /* ---------- the device frame / stage ---------- */
+  #shell{
+    position:relative;
+    width:min(100vw,440px);
+    height:min(100vh,940px);
+    background:
+      radial-gradient(120% 70% at 50% -8%, rgba(224,179,106,.16), transparent 55%),
+      radial-gradient(90% 60% at 85% 18%, rgba(192,86,78,.10), transparent 60%),
+      radial-gradient(120% 80% at 10% 100%, rgba(120,140,200,.06), transparent 60%),
+      linear-gradient(180deg,#141519 0%, #0E0F13 42%, #0B0C0F 100%);
+    overflow:hidden;
+    box-shadow:0 40px 120px rgba(0,0,0,.7);
+  }
+  @media(min-width:460px){ #shell{ border-radius:40px; outline:1px solid rgba(255,255,255,.06);} }
+
+  /* screenshake target */
+  #stage{position:absolute;inset:0;will-change:transform}
+
+  /* film grain */
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;z-index:60}
+  /* vignette */
+  .vignette{position:absolute;inset:0;pointer-events:none;z-index:55;
+    background:radial-gradient(120% 90% at 50% 38%, transparent 55%, rgba(0,0,0,.55) 100%)}
+  /* fx canvas */
+  #fx{position:absolute;inset:0;pointer-events:none;z-index:50}
+  /* flash overlays */
+  .flash{position:absolute;inset:0;pointer-events:none;z-index:48;opacity:0}
+  #flashRed{background:radial-gradient(120% 90% at 50% 45%, rgba(192,86,78,.55), rgba(120,30,26,.0) 70%)}
+  #flashGold{background:radial-gradient(120% 90% at 50% 45%, rgba(224,179,106,.40), rgba(224,179,106,0) 70%)}
+
+  /* ---------- layout ---------- */
+  .layer{position:absolute;inset:0;display:flex;flex-direction:column;z-index:10}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
+  .tnum{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+
+  /* top: prospect */
+  header{padding:max(20px,env(safe-area-inset-top)) 22px 12px;display:flex;flex-direction:column;gap:14px}
+  .opp-row{display:flex;align-items:center;gap:14px}
+  .crest{
+    width:52px;height:52px;border-radius:50%;flex:0 0 auto;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#23252e,#15161b);
+    box-shadow:var(--shadow),var(--inset);
+    border:.5px solid var(--hairline);
+  }
+  .crest::after{content:"";position:absolute;inset:-3px;border-radius:50%;
+    border:1.5px solid var(--crimson);opacity:.5}
+  .crest span{font-weight:600;font-size:18px;color:var(--ink);letter-spacing:.02em}
+  .opp-meta{flex:1;min-width:0}
+  .opp-meta .eyebrow{color:var(--crimson);margin-bottom:3px}
+  .opp-name{font-size:18px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opp-title{font-size:12.5px;color:var(--dim);margin-top:1px}
+  .deal-chip{flex:0 0 auto;text-align:right}
+  .deal-chip .eyebrow{color:var(--faint);font-size:9.5px}
+  .deal-chip .v{font-size:14px;font-weight:600;color:var(--dim);margin-top:2px}
+
+  /* resistance bar */
+  .resist{display:flex;flex-direction:column;gap:7px}
+  .resist-top{display:flex;justify-content:space-between;align-items:baseline}
+  .resist-top .eyebrow{color:var(--dim);font-size:10px}
+  .resist-num{font-size:22px;font-weight:200;color:var(--ink)}
+  .resist-num small{font-size:12px;color:var(--faint);font-weight:400;margin-left:1px}
+  .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.5);position:relative}
+  .bar-fill{height:100%;width:100%;border-radius:6px;
+    background:linear-gradient(90deg,var(--crimson-deep),var(--crimson));
+    box-shadow:0 0 14px rgba(192,86,78,.5);
+    transition:width .65s cubic-bezier(.22,1,.36,1)}
+  .bar-fill.low{background:linear-gradient(90deg,#7a5a2a,var(--gold));box-shadow:0 0 16px rgba(224,179,106,.55)}
+  .bar.flash-hit{animation:barhit .4s ease}
+  @keyframes barhit{0%{filter:brightness(2)}100%{filter:none}}
+
+  /* arena : the frame */
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:8px 22px;position:relative;gap:14px}
+  .turn-label{font-size:10px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--faint)}
+  .frame-wrap{position:relative;width:100%;perspective:900px}
+  .frame-card{
+    position:relative;width:100%;border-radius:22px;padding:26px 24px 28px;
+    background:linear-gradient(180deg,var(--surface-hi),var(--surface-lo));
+    border:.5px solid var(--hairline);
+    box-shadow:var(--shadow),var(--inset);
+    transform-style:preserve-3d;
+    animation:slamIn .5s cubic-bezier(.2,1.3,.4,1) both, floaty 6s ease-in-out infinite 0.6s;
+  }
+  @keyframes slamIn{0%{opacity:0;transform:translateY(-28px) rotateX(14deg) scale(.94)}
+    60%{opacity:1}100%{opacity:1;transform:none}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .frame-card .who{color:var(--crimson);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .frame-card .who::before{content:"";width:18px;height:1.5px;background:var(--crimson);opacity:.7}
+  .frame-text{font-size:21px;line-height:1.34;font-weight:430;letter-spacing:-.022em;color:var(--ink)}
+  .frame-card.is-reframed{ }
+  .frame-card.is-reframed .who{color:var(--gold)}
+  .frame-card.is-reframed .who::before{background:var(--gold)}
+  .frame-card.is-back .who{color:var(--crimson)}
+  .frame-card.shatter{animation:shatterOut .5s cubic-bezier(.5,0,.7,0) forwards}
+  @keyframes shatterOut{to{opacity:0;transform:scale(1.06) translateY(-6px);filter:blur(3px)}}
+  .frame-card.recoil{animation:recoil .45s cubic-bezier(.3,1.4,.4,1)}
+  @keyframes recoil{0%{transform:scale(1)}30%{transform:scale(1.05) translateY(6px)}100%{transform:none}}
+
+  /* REFRAMED stamp */
+  .stamp{position:absolute;top:50%;left:50%;z-index:40;pointer-events:none;
+    font-size:34px;font-weight:800;letter-spacing:.04em;
+    padding:8px 20px;border-radius:12px;opacity:0;
+    transform:translate(-50%,-50%) rotate(-8deg) scale(2.4);
+    border:2.5px solid var(--gold);color:var(--gold);
+    text-shadow:0 2px 18px rgba(224,179,106,.6);
+    box-shadow:0 0 40px rgba(224,179,106,.35), var(--inset);
+    background:rgba(20,16,8,.4);backdrop-filter:blur(2px);text-transform:uppercase}
+  .stamp.show{animation:stampIn 1.1s cubic-bezier(.2,1.2,.3,1) forwards}
+  .stamp.broken{border-color:var(--crimson);color:var(--crimson);text-shadow:0 2px 18px rgba(192,86,78,.6);box-shadow:0 0 40px rgba(192,86,78,.3)}
+  @keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(2.6)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+    70%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.05)}}
+
+  /* hand of reframes */
+  footer{padding:6px 18px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;
+    min-height:300px;justify-content:flex-end}
+  .hand{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    text-align:left;width:100%;border-radius:18px;padding:15px 17px;cursor:pointer;
+    background:linear-gradient(180deg,#1b1d24,#141519);
+    border:.5px solid var(--hairline);
+    box-shadow:var(--shadow),var(--inset);
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, opacity .3s, border-color .2s;
+    display:flex;flex-direction:column;gap:7px;color:var(--ink);
+    transform:translateY(0);
+  }
+  .opt:active{transform:scale(.975)}
+  .opt:hover{border-color:rgba(224,179,106,.35)}
+  .opt .tactic{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);
+    display:flex;align-items:center;gap:7px}
+  .opt .tactic .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  .opt .line{font-size:15px;line-height:1.4;color:var(--ink);font-weight:420;letter-spacing:-.015em}
+  .opt.picked-strong{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 30px rgba(224,179,106,.3),var(--inset);transform:translateY(-3px)}
+  .opt.picked-weak{opacity:.55}
+  .opt.picked-back{border-color:var(--crimson);box-shadow:0 0 0 1px var(--crimson),0 0 24px rgba(192,86,78,.25)}
+  .opt.fade{opacity:.18;transform:scale(.97)}
+  .opt.dealing{animation:dealIn .42s cubic-bezier(.2,1.1,.3,1) both}
+  @keyframes dealIn{0%{opacity:0;transform:translateY(22px) scale(.96)}100%{opacity:1;transform:none}}
+
+  /* debrief / coach card */
+  .debrief{
+    border-radius:18px;padding:18px 18px 16px;
+    background:linear-gradient(180deg,#1b1d24,#141519);
+    border:.5px solid var(--hairline);box-shadow:var(--shadow),var(--inset);
+    display:flex;flex-direction:column;gap:10px;
+    animation:dealIn .42s cubic-bezier(.2,1.1,.3,1) both;
+  }
+  .debrief .verdict{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .debrief.good .verdict{color:var(--gold)}
+  .debrief.mid .verdict{color:var(--dim)}
+  .debrief.bad .verdict{color:var(--crimson)}
+  .debrief .tac{font-size:14px;font-weight:600;color:var(--ink)}
+  .debrief .why{font-size:13.5px;line-height:1.45;color:var(--dim)}
+  .btn{
+    appearance:none;border:none;cursor:pointer;font-family:inherit;
+    border-radius:14px;padding:15px;font-size:15px;font-weight:600;letter-spacing:.01em;
+    color:#15110a;background:linear-gradient(180deg,#EAC589,var(--gold));
+    box-shadow:0 6px 18px rgba(224,179,106,.3),var(--inset);
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1),filter .2s;
+  }
+  .btn:active{transform:scale(.97);filter:brightness(.96)}
+  .btn.ghost{background:transparent;color:var(--ink);border:.5px solid var(--hairline);box-shadow:none}
+
+  /* HUD : combo + score */
+  .hud{position:absolute;top:0;right:0;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+    padding:max(20px,env(safe-area-inset-top)) 22px 0;pointer-events:none}
+  .combo{display:flex;flex-direction:column;align-items:flex-end;opacity:0;transition:opacity .25s;transform-origin:right top}
+  .combo.on{opacity:1}
+  .combo .c-num{font-size:30px;font-weight:200;color:var(--gold);line-height:.9;text-shadow:0 0 20px rgba(224,179,106,.5)}
+  .combo .c-lab{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .combo.bump{animation:combobump .4s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes combobump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+
+  /* floating gain text */
+  .float{position:absolute;z-index:45;pointer-events:none;font-weight:700;font-size:20px;
+    font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    text-shadow:0 2px 12px rgba(0,0,0,.6);will-change:transform,opacity}
+
+  /* ---------- overlay screens ---------- */
+  .screen{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:40px 30px;gap:0;
+    background:
+      radial-gradient(120% 70% at 50% 20%, rgba(224,179,106,.14), transparent 55%),
+      linear-gradient(180deg,#141519,#0B0C0F);
+    opacity:0;visibility:hidden;transition:opacity .5s}
+  .screen.show{opacity:1;visibility:visible}
+  .screen .eyebrow{color:var(--gold);margin-bottom:18px}
+  .screen h1{font-size:46px;font-weight:200;letter-spacing:-.04em;line-height:1;margin-bottom:0}
+  .screen .sub{font-size:15px;line-height:1.5;color:var(--dim);max-width:300px;margin:18px auto 0}
+  .screen .big-stat{font-size:72px;font-weight:200;letter-spacing:-.05em;color:var(--gold);
+    font-variant-numeric:tabular-nums;text-shadow:0 0 50px rgba(224,179,106,.35);margin:6px 0}
+  .screen .stat-lab{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+  .screen .actions{margin-top:34px;display:flex;flex-direction:column;gap:11px;width:100%;max-width:280px}
+  .rule{width:46px;height:2px;background:var(--gold);opacity:.5;margin:0 auto}
+
+  /* title screen flavor */
+  #titleScreen h1{font-size:62px;letter-spacing:-.05em}
+  .title-mark{font-size:13px;color:var(--faint);letter-spacing:.3em;text-transform:uppercase;margin-bottom:26px;font-weight:700}
+  .how{margin:26px auto 0;max-width:300px;text-align:left;display:flex;flex-direction:column;gap:13px}
+  .how-row{display:flex;gap:13px;align-items:flex-start}
+  .how-row .ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#1d1f26,#15161b);border:.5px solid var(--hairline);box-shadow:var(--inset);
+    color:var(--gold);font-weight:800;font-size:13px}
+  .how-row .tx{font-size:13.5px;line-height:1.4;color:var(--dim)}
+  .how-row .tx b{color:var(--ink);font-weight:600}
+
+  .progress-dots{display:flex;gap:9px;justify-content:center;margin-top:22px}
+  .pdot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12);transition:all .4s}
+  .pdot.done{background:var(--gold);box-shadow:0 0 12px rgba(224,179,106,.6)}
+  .pdot.cur{background:var(--crimson);box-shadow:0 0 12px rgba(192,86,78,.6);transform:scale(1.25)}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="stage">
+    <!-- gameplay layer -->
+    <div class="layer" id="game" style="display:none">
+      <header>
+        <div class="opp-row">
+          <div class="crest"><span id="crest">MV</span></div>
+          <div class="opp-meta">
+            <div class="eyebrow">Prospect</div>
+            <div class="opp-name" id="oppName">Marcus Vane</div>
+            <div class="opp-title" id="oppTitle">VP Procurement · Meridian Logistics</div>
+          </div>
+          <div class="deal-chip">
+            <div class="eyebrow">Deal</div>
+            <div class="v" id="dealNo">1 / 4</div>
+          </div>
+        </div>
+        <div class="resist">
+          <div class="resist-top">
+            <div class="eyebrow">Resistance</div>
+            <div class="resist-num"><span class="tnum" id="resNum">100</span><small>/100</small></div>
+          </div>
+          <div class="bar" id="resBarWrap"><div class="bar-fill" id="resBar"></div></div>
+        </div>
+      </header>
+
+      <main>
+        <div class="turn-label" id="turnLabel">Objection 1 of 3</div>
+        <div class="frame-wrap">
+          <div class="frame-card" id="frameCard">
+            <div class="who eyebrow" id="frameWho">Marcus says</div>
+            <div class="frame-text" id="frameText">…</div>
+          </div>
+          <div class="stamp" id="stamp">Reframed</div>
+        </div>
+      </main>
+
+      <footer>
+        <div class="hand" id="hand"></div>
+      </footer>
+
+      <div class="hud">
+        <div class="combo" id="combo">
+          <div class="c-num tnum" id="comboNum">2×</div>
+          <div class="c-lab">Combo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TITLE -->
+    <div class="screen show" id="titleScreen">
+      <div class="title-mark">A training duel for closers</div>
+      <h1>REFRAME</h1>
+      <div class="rule" style="margin-top:24px"></div>
+      <div class="how">
+        <div class="how-row"><div class="ic">1</div><div class="tx">A prospect throws an <b>objection</b> — their frame. Your job isn't to argue it. It's to <b>reframe</b> it.</div></div>
+        <div class="how-row"><div class="ic">2</div><div class="tx">Pick the reframe with the right <b>tactic</b>. Land a strong one and their frame shatters — resistance drops.</div></div>
+        <div class="how-row"><div class="ic">3</div><div class="tx">Chain strong reframes for a <b>combo</b>. Drop resistance to zero to <b>close</b>. Four prospects, escalating.</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="startBtn">Take the meeting</button>
+      </div>
+    </div>
+
+    <!-- ROUND RESULT (close / walk) -->
+    <div class="screen" id="roundScreen">
+      <div class="eyebrow" id="roundEyebrow">Deal closed</div>
+      <h1 id="roundTitle">Closed.</h1>
+      <div class="big-stat tnum" id="roundStat">+1,400</div>
+      <div class="stat-lab" id="roundStatLab">Reputation earned</div>
+      <div class="sub" id="roundSub"></div>
+      <div class="progress-dots" id="roundDots"></div>
+      <div class="actions">
+        <button class="btn" id="roundNext">Next prospect</button>
+        <button class="btn ghost" id="roundRetry" style="display:none">Run it back</button>
+      </div>
+    </div>
+
+    <!-- VICTORY -->
+    <div class="screen" id="winScreen">
+      <div class="eyebrow">The board is yours</div>
+      <h1 id="winTitle">Top Closer</h1>
+      <div class="big-stat tnum" id="winStat">0</div>
+      <div class="stat-lab">Total reputation</div>
+      <div class="sub" id="winSub">Four prospects. Four frames you refused to live inside. The room reorganized around you.</div>
+      <div class="actions">
+        <button class="btn" id="winAgain">New circuit</button>
+      </div>
+    </div>
+
+    <!-- fx + overlays -->
+    <canvas id="fx"></canvas>
+    <div class="flash" id="flashRed"></div>
+    <div class="flash" id="flashGold"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></svg>
+<script>
+document.querySelector('.grain').style.cssText += ';background-image:url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'160\' height=\'160\'><filter id=\'n\'><feTurbulence type=\'fractalNoise\' baseFrequency=\'0.82\' numOctaves=\'2\' stitchTiles=\'stitch\'/><feColorMatrix type=\'saturate\' values=\'0\'/></filter><rect width=\'100%\' height=\'100%\' filter=\'url(%23n)\'/></svg>')+'")';
+</script>
+
+<script>
+/* ============================================================
+   REFRAME — content
+   power: 'strong' | 'weak' | 'back'   drop = resistance change
+============================================================ */
+const DEALS = [
+{
+  name:"Marcus Vane", title:"VP Procurement · Meridian Logistics", crest:"MV",
+  resistance:100, dealLabel:"1 / 4",
+  intro:"He fans three competing quotes on the desk before you've sat down.",
+  objections:[
+    { who:"Marcus says",
+      frame:"I'll be straight with you — you're the most expensive quote on my desk by a mile.",
+      opts:[
+        {tactic:"Reframe the Cost", line:"Most expensive quote, or the only one that ends the leak you opened this call describing? Those are different numbers.", power:"strong", drop:42,
+          why:"You swapped price-vs-price for price-vs-the-problem he already admitted. The expensive number now looks small next to the bleeding one."},
+        {tactic:"Justify the Value", line:"We're priced higher because the quality is genuinely better.", power:"weak", drop:9,
+          why:"Asserting value from inside his price frame. Every vendor says it, so it moves nothing."},
+        {tactic:"Cave on Price", line:"There's definitely room to move on that number if it's the dealbreaker.", power:"back", drop:-14,
+          why:"You confirmed the price was fiction. Now every number you say is negotiable — and so is your credibility."},
+      ]},
+    { who:"Marcus says",
+      frame:"Even if I liked it, getting fresh budget approved this quarter is a nightmare.",
+      opts:[
+        {tactic:"Higher Frame", line:"Then don't frame it as new spend. It's money you already pay — to the broken process — moved to the line that fixes it.", power:"strong", drop:40,
+          why:"You turned a NEW cost into a REALLOCATED one. That's a sentence he can defend upstairs without a fight."},
+        {tactic:"Empathize", line:"Yeah, honestly, budget season is brutal everywhere right now.", power:"weak", drop:8,
+          why:"Agreement with no redirect. You just co-signed his reason to stall."},
+        {tactic:"Manufacture Urgency", line:"Just so you know, if you wait a quarter the price goes up.", power:"back", drop:-11,
+          why:"A pricing threat from a near-stranger reads as manipulation. He dug in to protect himself."},
+      ]},
+    { who:"Marcus says",
+      frame:"Tell you what — send me a deck and I'll loop you in if it's a fit.",
+      opts:[
+        {tactic:"Flip to Question", line:"Happy to. Before I do — what would have to be true in that deck for this to be worth a real conversation?", power:"strong", drop:46,
+          why:"You turned the brush-off into him stating his own buying criteria. Now the deck writes itself, and he's invested."},
+        {tactic:"Comply", line:"Sure thing, I'll get that over to you this afternoon.", power:"weak", drop:6,
+          why:"The deck is where deals go to die. You accepted the polite exit."},
+        {tactic:"Refuse the Ask", line:"Decks don't really tell the story — let's just book another call instead.", power:"back", drop:-9,
+          why:"Declining his easy ask right after he gave you time costs you the goodwill you'd built."},
+      ]},
+  ]
+},
+{
+  name:"Dana Reyes", title:"Founder & CTO · Halcyon", crest:"DR",
+  resistance:112, dealLabel:"2 / 4",
+  intro:"She codes during your intro and doesn't pretend otherwise.",
+  objections:[
+    { who:"Dana says",
+      frame:"Honestly? My team could probably build this in a weekend.",
+      opts:[
+        {tactic:"Contrast Frame", line:"They could. And then they own it forever — every edge case, every 2am outage — instead of shipping the thing you raised the round to build.", power:"strong", drop:44,
+          why:"You anchored 'free' against its real cost: opportunity and maintenance, not the license fee."},
+        {tactic:"Concede", line:"I mean… technically, yeah, probably.", power:"weak", drop:5,
+          why:"Conceding the core objection hands her the exact reason to walk."},
+        {tactic:"Doubt Them", line:"With respect, it's a lot harder than it looks from the outside.", power:"back", drop:-16,
+          why:"You told a founder her engineers aren't good enough. Ego frame slammed shut."},
+      ]},
+    { who:"Dana says",
+      frame:"We've been burned before by tools that promised the world and then vanished.",
+      opts:[
+        {tactic:"Agree & Redirect", line:"Good — stay paranoid. The vendors who survive your paranoia are the only ones worth signing. Let's stress-test the parts that burned you last time.", power:"strong", drop:42,
+          why:"You validated the wound, then turned her skepticism into your audition. The objection became the demo."},
+        {tactic:"Reassure", line:"We're definitely not going anywhere — we're really well funded.", power:"weak", drop:7,
+          why:"Every vendor that later vanished said exactly that. Words don't undo a burn."},
+        {tactic:"Dismiss", line:"That was them — this is totally different, don't worry about it.", power:"back", drop:-12,
+          why:"Waving off real pain makes you the next vendor who didn't listen."},
+      ]},
+    { who:"Dana says",
+      frame:"I genuinely do not have the time to babysit another integration.",
+      opts:[
+        {tactic:"Time Horizon", line:"Then picture next quarter: either you're still hand-stitching this, or it's run untouched for eight weeks. We do the stitching once.", power:"strong", drop:48,
+          why:"You made the future cost of doing nothing more vivid than today's friction. That's the whole move."},
+        {tactic:"Feature Dump", line:"Our integration's really smooth though — tons of connectors out of the box.", power:"weak", drop:6,
+          why:"She asked about time and effort. You answered with a brochure."},
+        {tactic:"Overpromise", line:"It's literally one click — zero work on your end, ever.", power:"back", drop:-11,
+          why:"A founder hears 'zero work, ever' as 'this person has never shipped software.'"},
+      ]},
+  ]
+},
+{
+  name:"The Heckler", title:"Skeptic · Has seen every pitch", crest:"??",
+  resistance:122, dealLabel:"3 / 4",
+  intro:"He's done this dance before, and he's bored of it. The room is watching.",
+  objections:[
+    { who:"He says",
+      frame:"I've sat through forty of these. They all sound exactly the same.",
+      opts:[
+        {tactic:"Agree & Amplify", line:"They do. So I'll skip pretending mine's special — give me the one thing the other thirty-nine couldn't answer. I'll answer it or I'll leave.", power:"strong", drop:50,
+          why:"You agreed with the criticism and bet your credibility on a single question. Nothing disarms a wall like joining its side first."},
+        {tactic:"Protest", line:"I promise you this one's actually different.", power:"weak", drop:4,
+          why:"'This one's different' is what all forty said. You just joined the pattern."},
+        {tactic:"Flatter", line:"But you clearly get this more than most people I talk to.", power:"back", drop:-14,
+          why:"Transparent flattery to a skeptic confirms you're running a script."},
+      ]},
+    { who:"He says",
+      frame:"So what's the catch? There's always a catch.",
+      opts:[
+        {tactic:"Reframe the Word", line:"There's always a tradeoff — not a catch. Tell me what you'd consider an unacceptable one and I'll tell you straight if we cross it.", power:"strong", drop:46,
+          why:"You reframed 'catch' (deception) into 'tradeoff' (honesty), then handed him the terms. Control through candor."},
+        {tactic:"Deny", line:"No catch at all, totally straightforward, I promise.", power:"weak", drop:5,
+          why:"'No catch' is the catchphrase of every catch. His alarm just got louder."},
+        {tactic:"Joke It Off", line:"Ha — the catch is you'll love it too much!", power:"back", drop:-12,
+          why:"Deflecting a trust question with a joke reads as dodging it."},
+      ]},
+    { who:"He says",
+      frame:"Give me one good reason I shouldn't just walk out right now.",
+      opts:[
+        {tactic:"Higher Frame", line:"Because walking costs you nothing today, and the exact problem that put you in this room costs you every day you don't. Five more minutes — worst case, you were right about me.", power:"strong", drop:52,
+          why:"You raised the frame to his real motive and made staying the low-risk choice. The exit now costs more than the meeting."},
+        {tactic:"Beg", line:"Just give me five minutes, please — that's all I'm asking.", power:"weak", drop:4,
+          why:"Neediness is read instantly. You handed him the high-value exit on a plate."},
+        {tactic:"Threaten Exit", line:"Fine — walk. Your loss.", power:"back", drop:-18,
+          why:"An ego flare in front of the room torches your standing with everyone watching, not just him."},
+      ]},
+  ]
+},
+{
+  name:"Eleanor Whitlock", title:"CEO · Ardent Capital", crest:"EW",
+  resistance:140, dealLabel:"4 / 4",
+  intro:"She's calm, unhurried, and has fired better closers than you for less.",
+  objections:[
+    { who:"Eleanor says",
+      frame:"I'm not interested in your product. I'm interested in whether you understand my business.",
+      opts:[
+        {tactic:"Higher Frame", line:"Then let's not talk product. Tell me the number on your desk that's keeping you up — and I'll tell you whether I'm worth the rest of this meeting.", power:"strong", drop:48,
+          why:"You abandoned the pitch for her actual frame: competence over features. You answered the question she really asked."},
+        {tactic:"Pivot to Demo", line:"Let me just show you what it does — you'll see the fit immediately.", power:"weak", drop:6,
+          why:"She told you she doesn't care what it does. You proved you weren't listening."},
+        {tactic:"Generic Homage", line:"I've done my homework — you're a real leader in this space.", power:"back", drop:-14,
+          why:"Vague flattery to a sharp operator signals you did not, in fact, do the homework."},
+      ]},
+    { who:"Eleanor says",
+      frame:"Everyone who sits in that chair tells me they're different. Convince me you're not wasting my time.",
+      opts:[
+        {tactic:"Underclaim", line:"I might be. I'll know in two questions — and so will you. That's faster than the people who promise upfront that they're not.", power:"strong", drop:50,
+          why:"You underclaimed against the room — which only the genuinely confident do. The honesty buys the two questions."},
+        {tactic:"Overclaim", line:"I guarantee this will be the most valuable meeting of your week.", power:"weak", drop:5,
+          why:"A big promise to a connoisseur of big promises. You became the chair."},
+        {tactic:"Name-Drop", line:"I've closed three of your competitors, so I think we're fine.", power:"back", drop:-13,
+          why:"Bragging about her rivals tells her you'll trade her secrets next. Trust frame collapsed."},
+      ]},
+    { who:"Eleanor says",
+      frame:"Alright. You have my attention. Now don't blow it.",
+      opts:[
+        {tactic:"Assume the Close", line:"Then I won't fill it with a pitch. Here's the one decision in front of you, here's the cost of each side, and here's where I'd sign if I were you. Your move.", power:"strong", drop:62,
+          why:"Earned attention spent on a clean decision, not more selling. You closed by handing her the pen."},
+        {tactic:"Keep Pitching", line:"Amazing — so let me walk you through all the features now…", power:"weak", drop:8,
+          why:"You won the attention and instantly spent it on noise."},
+        {tactic:"Get Nervous", line:"Okay — um — where do I even start, there's so much…", power:"back", drop:-10,
+          why:"Visible nerves at the goal line price you as someone who can't carry the account."},
+      ]},
+  ]
+},
+];
+
+/* ============================================================
+   audio (synth, no files)
+============================================================ */
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+function tone(freq,dur,type='sine',gain=.12,when=0,glideTo=null){
+  const a=ac(); if(!a)return;
+  const t=a.currentTime+when;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo,t+dur);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(gain,t+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02);
+}
+function sndStrong(combo){
+  const base=523.25; const step=Math.min(combo,8);
+  tone(base*Math.pow(1.0595,step*2),.16,'triangle',.14,0);
+  tone(base*1.5*Math.pow(1.0595,step*2),.22,'sine',.10,.08);
+  tone(base*2*Math.pow(1.0595,step*2),.3,'sine',.06,.14);
+}
+function sndWeak(){ tone(180,.18,'sine',.10,0); tone(150,.2,'triangle',.05,.04); }
+function sndBack(){ tone(220,.25,'sawtooth',.10,0,90); tone(110,.3,'square',.06,.05,70); }
+function sndTick(){ tone(900,.04,'sine',.04); }
+function sndClose(){ [523,659,784,1047].forEach((f,i)=>tone(f,.4,'triangle',.12,i*.09)); }
+function sndFail(){ [330,294,247,196].forEach((f,i)=>tone(f,.4,'sawtooth',.09,i*.1,null)); }
+
+/* ============================================================
+   FX : particles, shake, floats
+============================================================ */
+const cv=document.getElementById('fx'), cx=cv.getContext('2d');
+const stage=document.getElementById('stage');
+let DPR=Math.min(devicePixelRatio||1,2);
+function sizeCanvas(){ const r=document.getElementById('shell').getBoundingClientRect();
+  cv.width=r.width*DPR; cv.height=r.height*DPR; cx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize',sizeCanvas); sizeCanvas();
+
+let parts=[];
+let shake=0, shakeDecay=.86;
+function addShake(v){ shake=Math.max(shake,v); }
+function burst(x,y,cfg){
+  const {count=20,cols,spd=8,grav=.18,life=1.1,size=4,spread=Math.PI*2,dir=-Math.PI/2,shape='dot'}=cfg;
+  for(let i=0;i<count;i++){
+    const a=dir + (Math.random()-.5)*spread;
+    const s=spd*(.35+Math.random());
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s - (shape==='shard'?1.5:0),
+      grav,life:life*(.7+Math.random()*.6),max:life,
+      col:cols[(Math.random()*cols.length)|0],sz:size*(.5+Math.random()),
+      rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,shape});
+  }
+}
+const GOLD=['#E0B36A','#EAC589','#C9923F','#F4E0B0','#FFF3D6'];
+const RED=['#C0564E','#8E3B35','#E07A72','#D9A0A0'];
+const SHARD=['#1D1F26','#2A2D38','#3a3e4d','#E0B36A'];
+
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];
+    p.vy+=p.grav; p.x+=p.vx; p.y+=p.vy; p.vx*=.99; p.rot+=p.vr; p.life-=.018;
+    if(p.life<=0){parts.splice(i,1);continue;}
+    const al=Math.max(0,Math.min(1,p.life/p.max*1.3));
+    cx.globalAlpha=al; cx.fillStyle=p.col;
+    if(p.shape==='shard'){
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+      const s=p.sz*2.2*Math.max(.3,p.life);
+      cx.fillRect(-s/2,-s/2,s,s*.7);cx.restore();
+    }else if(p.shape==='spark'){
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);
+      cx.fillRect(-p.sz*2,-p.sz*.25,p.sz*4,p.sz*.5);cx.restore();
+    }else{
+      cx.beginPath();cx.arc(p.x,p.y,Math.max(.5,p.sz*Math.max(.3,p.life)),0,7);cx.fill();
+    }
+  }
+  cx.globalAlpha=1;
+  if(shake>.4){ const sx=(Math.random()-.5)*shake, sy=(Math.random()-.5)*shake;
+    stage.style.transform=`translate(${sx}px,${sy}px)`; shake*=shakeDecay; }
+  else if(shake){ shake=0; stage.style.transform=''; }
+  requestAnimationFrame(tick);
+}
+tick();
+
+function elCenter(el){ const s=document.getElementById('shell').getBoundingClientRect();
+  const r=el.getBoundingClientRect(); return {x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2,r}; }
+
+function floatText(x,y,txt,col){
+  const f=document.createElement('div'); f.className='float'; f.textContent=txt; f.style.color=col;
+  f.style.left=x+'px'; f.style.top=y+'px'; f.style.transform='translate(-50%,-50%)';
+  document.getElementById('shell').appendChild(f);
+  const up=46+Math.random()*14;
+  f.animate([
+    {transform:'translate(-50%,-50%) scale(.6)',opacity:0},
+    {transform:'translate(-50%,-58%) scale(1.18)',opacity:1,offset:.25},
+    {transform:`translate(-50%,calc(-50% - ${up}px)) scale(1)`,opacity:0}
+  ],{duration:1100,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>f.remove();
+}
+function flash(id){ const f=document.getElementById(id);
+  f.animate([{opacity:.0},{opacity:1,offset:.12},{opacity:0}],{duration:520,easing:'ease-out'}); }
+
+/* ============================================================
+   game state
+============================================================ */
+let dealIdx=0, objIdx=0, resistance=0, maxRes=0, combo=0, rep=0, locked=false;
+
+const $=id=>document.getElementById(id);
+
+function startGame(){ ac(); if(AC&&AC.state==='suspended')AC.resume();
+  dealIdx=0; rep=0; hide('titleScreen'); hide('winScreen'); hide('roundScreen');
+  loadDeal(); }
+
+function loadDeal(){
+  const d=DEALS[dealIdx];
+  resistance=d.resistance; maxRes=d.resistance; objIdx=0; combo=0;
+  $('crest').textContent=d.crest; $('oppName').textContent=d.name;
+  $('oppTitle').textContent=d.title; $('dealNo').textContent=d.dealLabel;
+  updateCombo(true); updateRes(false);
+  $('game').style.display='flex';
+  loadObjection();
+}
+
+function loadObjection(){
+  locked=false;
+  const d=DEALS[dealIdx], o=d.objections[objIdx];
+  $('turnLabel').textContent=`Objection ${objIdx+1} of ${d.objections.length}`;
+  const fc=$('frameCard'); fc.className='frame-card';
+  fc.style.animation='none'; void fc.offsetWidth;
+  fc.style.animation='';
+  $('frameWho').textContent=o.who; $('frameWho').className='who eyebrow';
+  $('frameText').textContent=o.frame;
+  addShake(7);
+  // build hand (shuffled)
+  const hand=$('hand'); hand.innerHTML='';
+  const order=[0,1,2].sort(()=>Math.random()-.5);
+  order.forEach((oi,i)=>{
+    const opt=o.opts[oi];
+    const b=document.createElement('button');
+    b.className='opt dealing'; b.style.animationDelay=(i*70+120)+'ms';
+    b.innerHTML=`<div class="tactic"><span class="dot"></span>${opt.tactic}</div><div class="line">${opt.line}</div>`;
+    b.onmouseenter=()=>{ if(!locked) sndTick(); };
+    b.onclick=()=>choose(opt,b);
+    hand.appendChild(b);
+  });
+}
+
+function choose(opt,btn){
+  if(locked) return; locked=true;
+  const cards=[...document.querySelectorAll('.opt')];
+  const fc=$('frameCard'); const fcC=elCenter(fc);
+
+  if(opt.power==='strong'){
+    combo++;
+    btn.classList.add('picked-strong');
+    cards.forEach(c=>{if(c!==btn)c.classList.add('fade');});
+    fc.classList.add('shatter');
+    burst(fcC.x,fcC.y,{count:30,cols:SHARD,spd:11,grav:.5,life:1.2,size:5,shape:'shard',spread:Math.PI*2});
+    burst(fcC.x,fcC.y,{count:24,cols:GOLD,spd:9,grav:.12,life:1.3,size:4,spread:Math.PI*2});
+    burst(fcC.x,fcC.y,{count:10,cols:['#FFF3D6'],spd:7,grav:.05,life:1,size:3,shape:'spark',spread:Math.PI*2});
+    addShake(13+Math.min(combo,6)); flash('flashGold');
+    sndStrong(combo);
+    showStamp(false);
+    updateCombo(false,true);
+  } else if(opt.power==='weak'){
+    combo=0;
+    btn.classList.add('picked-weak');
+    cards.forEach(c=>{if(c!==btn)c.classList.add('fade');});
+    burst(fcC.x,fcC.y,{count:8,cols:['#3a3e4d','#4a4e5d'],spd:4,grav:.2,life:.8,size:3,spread:Math.PI*2});
+    addShake(4); sndWeak(); updateCombo(true);
+  } else { // back
+    combo=0;
+    btn.classList.add('picked-back');
+    cards.forEach(c=>{if(c!==btn)c.classList.add('fade');});
+    fc.classList.add('recoil','is-back');
+    burst(fcC.x,fcC.y,{count:22,cols:RED,spd:8,grav:.16,life:1.1,size:4,spread:Math.PI*2});
+    addShake(11); flash('flashRed'); sndBack(); updateCombo(true);
+  }
+
+  // resistance change (combo amplifies strong drops)
+  let delta=opt.drop;
+  if(opt.power==='strong' && combo>1) delta=Math.round(delta*(1+(combo-1)*0.14));
+  const before=resistance;
+  resistance=Math.max(0,Math.min(maxRes,resistance-delta));
+  const realDrop=before-resistance;
+
+  // floating number
+  const fx = realDrop>0 ? `−${realDrop}` : `+${Math.abs(realDrop)}`;
+  setTimeout(()=>floatText(fcC.x, fcC.y-10, fx, realDrop>0?'#E0B36A':'#C0564E'), 120);
+  if(opt.power==='strong'){
+    const rep0=120+combo*60; rep+=rep0;
+    setTimeout(()=>floatText(fcC.x+70, fcC.y+30, `+${rep0}`, 'rgba(244,241,234,.7)'),260);
+  }
+
+  setTimeout(()=>updateRes(true),300);
+  // transform frame into the chosen line, then debrief
+  setTimeout(()=>{
+    fc.classList.remove('shatter');
+    fc.className='frame-card '+(opt.power==='strong'?'is-reframed':opt.power==='back'?'is-back':'');
+    $('frameWho').textContent = opt.power==='strong'?'You reframed':opt.power==='back'?'It backfired':'You answered';
+    $('frameText').textContent = opt.line;
+    showDebrief(opt);
+  }, 520);
+}
+
+function showStamp(broken){
+  const s=$('stamp'); s.className='stamp'+(broken?' broken':''); s.textContent=broken?'Broken':'Reframed';
+  void s.offsetWidth; s.classList.add('show');
+}
+
+function showDebrief(opt){
+  const verdictMap={strong:['good','Strong reframe','✦'],weak:['mid','Weak — frame held','—'],back:['bad','Backfired','✕']};
+  const [cls,label,ic]=verdictMap[opt.power];
+  const hand=$('hand');
+  const closed = resistance<=0;
+  const lastObj = objIdx >= DEALS[dealIdx].objections.length-1;
+  const d=document.createElement('div'); d.className='debrief '+cls;
+  d.innerHTML=`<div class="verdict">${ic} ${label}</div>
+    <div class="tac">${opt.tactic}</div>
+    <div class="why">${opt.why}</div>`;
+  const cont=document.createElement('button'); cont.className='btn';
+  cont.textContent = closed ? 'Close the deal →' : (lastObj ? 'See how it landed →' : 'Next objection →');
+  cont.onclick=()=>advance();
+  d.appendChild(cont);
+  hand.innerHTML=''; hand.appendChild(d);
+}
+
+function advance(){
+  if(resistance<=0){ endRound(true); return; }
+  if(objIdx >= DEALS[dealIdx].objections.length-1){ endRound(false); return; }
+  objIdx++; loadObjection();
+}
+
+/* ---- updates ---- */
+function updateRes(animate){
+  const pct=Math.max(0,resistance/maxRes*100);
+  const bar=$('resBar'); bar.style.width=pct+'%';
+  bar.classList.toggle('low', pct<=34);
+  if(animate){ $('resBarWrap').classList.remove('flash-hit'); void $('resBarWrap').offsetWidth; $('resBarWrap').classList.add('flash-hit'); }
+  // roll number
+  const el=$('resNum'); const from=parseInt(el.textContent)||0; const to=resistance;
+  if(from===to){el.textContent=to;return;}
+  const t0=performance.now(), dur=550;
+  function r(t){ const k=Math.min(1,(t-t0)/dur); const e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e); if(k<1)requestAnimationFrame(r); }
+  requestAnimationFrame(r);
+}
+function updateCombo(reset,bump){
+  const c=$('combo');
+  if(reset||combo<2){ c.classList.remove('on'); return; }
+  $('comboNum').textContent=combo+'×';
+  c.classList.add('on');
+  if(bump){ c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+}
+
+/* ---- round end ---- */
+function endRound(closed){
+  if(closed) sndClose(); else sndFail();
+  if(closed){ const bonus=Math.round((resistance===0?1:1)* (200)); rep+=200; }
+  const d=DEALS[dealIdx];
+  $('roundScreen').className='screen';
+  $('roundEyebrow').textContent = closed? 'Deal closed' : 'They walked';
+  $('roundEyebrow').style.color = closed? 'var(--gold)':'var(--crimson)';
+  $('roundTitle').textContent = closed? 'Closed.' : 'Walked.';
+  $('roundStat').textContent = closed? rep.toLocaleString() : Math.round((1-resistance/maxRes)*100)+'%';
+  $('roundStatLab').textContent = closed? 'Reputation banked' : 'Resistance you cracked';
+  $('roundSub').textContent = closed
+    ? closingLine(dealIdx)
+    : `${d.name} stopped buying your frames. Reset and run it again — same prospect, your move.`;
+  // dots
+  const dots=$('roundDots'); dots.innerHTML='';
+  DEALS.forEach((_,i)=>{ const dd=document.createElement('div');
+    dd.className='pdot '+(i<dealIdx+(closed?1:0)?'done': i===dealIdx?'cur':''); dots.appendChild(dd); });
+  $('roundNext').style.display = closed? 'block':'none';
+  $('roundRetry').style.display = closed? 'none':'block';
+  $('roundNext').textContent = (closed && dealIdx>=DEALS.length-1)? 'Final result →':'Next prospect →';
+  show('roundScreen');
+}
+function closingLine(i){
+  return [
+    "Marcus signs and asks who else on his team should hear this. The expensive quote became the obvious one.",
+    "Dana shakes your hand and cancels the build ticket. Skepticism, it turns out, was the audition.",
+    "The heckler stays seated. The room noticed who didn't flinch — and recalibrated around you.",
+    "Eleanor uncaps her own pen. You didn't sell her; you handed her a decision she wanted to make."
+  ][i];
+}
+
+$('roundNext').onclick=()=>{
+  hide('roundScreen');
+  if(dealIdx>=DEALS.length-1){ winGame(); }
+  else { dealIdx++; loadDeal(); }
+};
+$('roundRetry').onclick=()=>{ hide('roundScreen'); loadDeal(); };
+
+function winGame(){
+  $('game').style.display='none';
+  $('winStat').textContent=rep.toLocaleString();
+  show('winScreen'); sndClose();
+}
+$('winAgain').onclick=()=>{ hide('winScreen'); startGame(); };
+$('startBtn').onclick=()=>{ startGame(); };
+
+function show(id){ $(id).classList.add('show'); }
+function hide(id){ $(id).classList.remove('show'); }
+</script>
+</body>
+</html>
