@@ -727,7 +727,7 @@ function showDebrief(opt){
     <div class="why">${opt.why}</div>`;
   const cont=document.createElement('button'); cont.className='btn';
   cont.textContent = closed ? 'Close the deal →' : (lastObj ? 'See how it landed →' : 'Next objection →');
-  cont.onclick=()=>advance();
+  cont.onclick=()=>{ if(cont.disabled) return; cont.disabled=true; advance(); };
   d.appendChild(cont);
   hand.innerHTML=''; hand.appendChild(d);
 }
@@ -763,7 +763,7 @@ function updateCombo(reset,bump){
 /* ---- round end ---- */
 function endRound(closed){
   if(closed) sndClose(); else sndFail();
-  if(closed){ const bonus=Math.round((resistance===0?1:1)* (200)); rep+=200; }
+  if(closed){ rep+=200; }
   const d=DEALS[dealIdx];
   $('roundScreen').className='screen';
   $('roundEyebrow').textContent = closed? 'Deal closed' : 'They walked';
@@ -779,7 +779,9 @@ function endRound(closed){
   DEALS.forEach((_,i)=>{ const dd=document.createElement('div');
     dd.className='pdot '+(i<dealIdx+(closed?1:0)?'done': i===dealIdx?'cur':''); dots.appendChild(dd); });
   $('roundNext').style.display = closed? 'block':'none';
+  $('roundNext').disabled=false;
   $('roundRetry').style.display = closed? 'none':'block';
+  $('roundRetry').disabled=false;
   $('roundNext').textContent = (closed && dealIdx>=DEALS.length-1)? 'Final result →':'Next prospect →';
   show('roundScreen');
 }
@@ -793,11 +795,15 @@ function closingLine(i){
 }
 
 $('roundNext').onclick=()=>{
+  const b=$('roundNext'); if(b.disabled) return; b.disabled=true;
   hide('roundScreen');
   if(dealIdx>=DEALS.length-1){ winGame(); }
   else { dealIdx++; loadDeal(); }
 };
-$('roundRetry').onclick=()=>{ hide('roundScreen'); loadDeal(); };
+$('roundRetry').onclick=()=>{
+  const b=$('roundRetry'); if(b.disabled) return; b.disabled=true;
+  hide('roundScreen'); loadDeal();
+};
 
 function winGame(){
   $('game').style.display='none';
