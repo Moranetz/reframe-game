@@ -365,31 +365,31 @@ const DEALS = [
     { who:"Marcus says",
       frame:"I'll be straight with you — you're the most expensive quote on my desk by a mile.",
       opts:[
-        {tactic:"Reframe the Cost", line:"Most expensive quote, or the only one that ends the leak you opened this call describing? Those are different numbers.", power:"strong", drop:42,
+        {tactic:"Reframe the Cost", line:"Is it the most expensive, or the only one that fixes the leak you told me about?", power:"strong", drop:42,
           why:"You swapped price-vs-price for price-vs-the-problem he already admitted. The expensive number now looks small next to the bleeding one."},
-        {tactic:"Justify the Value", line:"We're priced higher because the quality is genuinely better.", power:"weak", drop:9,
+        {tactic:"Justify the Value", line:"We cost more because the quality is better.", power:"weak", drop:9,
           why:"Asserting value from inside his price frame. Every vendor says it, so it moves nothing."},
-        {tactic:"Cave on Price", line:"There's definitely room to move on that number if it's the dealbreaker.", power:"back", drop:-14,
+        {tactic:"Cave on Price", line:"I hear you. If the number is what's in the way, there's room to move on it, so tell me where it needs to land.", power:"back", drop:-14,
           why:"You confirmed the price was fiction. Now every number you say is negotiable — and so is your credibility."},
       ]},
     { who:"Marcus says",
       frame:"Even if I liked it, getting fresh budget approved this quarter is a nightmare.",
       opts:[
-        {tactic:"Higher Frame", line:"Then don't frame it as new spend. It's money you already pay — to the broken process — moved to the line that fixes it.", power:"strong", drop:40,
+        {tactic:"Higher Frame", line:"Could it come out of what you already spend working around this? Then it isn't a new line in the budget.", power:"strong", drop:40,
           why:"You turned a NEW cost into a REALLOCATED one. That's a sentence he can defend upstairs without a fight."},
-        {tactic:"Empathize", line:"Yeah, honestly, budget season is brutal everywhere right now.", power:"weak", drop:8,
+        {tactic:"Empathize", line:"I hear that from everyone right now. Budget season is brutal, so I understand if it has to wait a little.", power:"weak", drop:8,
           why:"Agreement with no redirect. You just co-signed his reason to stall."},
-        {tactic:"Manufacture Urgency", line:"Just so you know, if you wait a quarter the price goes up.", power:"back", drop:-11,
-          why:"A pricing threat from a near-stranger reads as manipulation. He dug in to protect himself."},
+        {tactic:"Manufacture Urgency", line:"I'd try to get it in this quarter if you can, because our pricing goes up at the start of the next one.", power:"back", drop:-11,
+          why:"A deadline from someone he just met sounds like pressure. He dug in to protect himself."},
       ]},
     { who:"Marcus says",
       frame:"Tell you what — send me a deck and I'll loop you in if it's a fit.",
       opts:[
-        {tactic:"Flip to Question", line:"Happy to. Before I do — what would have to be true in that deck for this to be worth a real conversation?", power:"strong", drop:46,
+        {tactic:"Flip to Question", line:"Happy to. What would the deck have to show for you to want a real conversation?", power:"strong", drop:46,
           why:"You turned the brush-off into him stating his own buying criteria. Now the deck writes itself, and he's invested."},
-        {tactic:"Comply", line:"Sure thing, I'll get that over to you this afternoon.", power:"weak", drop:6,
+        {tactic:"Comply", line:"Of course. I'll put one together this afternoon with a case study from logistics, and you can share it around.", power:"weak", drop:6,
           why:"The deck is where deals go to die. You accepted the polite exit."},
-        {tactic:"Refuse the Ask", line:"Decks don't really tell the story — let's just book another call instead.", power:"back", drop:-9,
+        {tactic:"Refuse the Ask", line:"A deck won't do it justice. Can we book thirty minutes instead?", power:"back", drop:-9,
           why:"Declining his easy ask right after he gave you time costs you the goodwill you'd built."},
       ]},
   ]
@@ -402,31 +402,31 @@ const DEALS = [
     { who:"Dana says",
       frame:"Honestly? My team could probably build this in a weekend.",
       opts:[
-        {tactic:"Contrast Frame", line:"They could. And then they own it forever — every edge case, every 2am outage — instead of shipping the thing you raised the round to build.", power:"strong", drop:44,
+        {tactic:"Contrast Frame", line:"They probably could. Who fixes it at 2am in a year, and what are they not building while they do?", power:"strong", drop:44,
           why:"You anchored 'free' against its real cost: opportunity and maintenance, not the license fee."},
-        {tactic:"Concede", line:"I mean… technically, yeah, probably.", power:"weak", drop:5,
+        {tactic:"Concede", line:"They probably could, honestly. How big is the team?", power:"weak", drop:5,
           why:"Conceding the core objection hands her the exact reason to walk."},
-        {tactic:"Doubt Them", line:"With respect, it's a lot harder than it looks from the outside.", power:"back", drop:-16,
-          why:"You told a founder her engineers aren't good enough. Ego frame slammed shut."},
+        {tactic:"Doubt Them", line:"It looks simple from the outside, but there's a lot in here that teams don't see until they're deep into it.", power:"back", drop:-16,
+          why:"You hinted that her engineers can't see what's hard. She stopped listening."},
       ]},
     { who:"Dana says",
       frame:"We've been burned before by tools that promised the world and then vanished.",
       opts:[
-        {tactic:"Agree & Redirect", line:"Good — stay paranoid. The vendors who survive your paranoia are the only ones worth signing. Let's stress-test the parts that burned you last time.", power:"strong", drop:42,
+        {tactic:"Agree & Redirect", line:"Good, stay paranoid. Which part broke last time? Let's test that one first.", power:"strong", drop:42,
           why:"You validated the wound, then turned her skepticism into your audition. The objection became the demo."},
-        {tactic:"Reassure", line:"We're definitely not going anywhere — we're really well funded.", power:"weak", drop:7,
+        {tactic:"Reassure", line:"That won't happen with us. We're well funded, the team is growing, and we have customers who've been here for years.", power:"weak", drop:7,
           why:"Every vendor that later vanished said exactly that. Words don't undo a burn."},
-        {tactic:"Dismiss", line:"That was them — this is totally different, don't worry about it.", power:"back", drop:-12,
+        {tactic:"Dismiss", line:"I'm sorry that happened. We're built completely differently from those tools, so it isn't something to worry about.", power:"back", drop:-12,
           why:"Waving off real pain makes you the next vendor who didn't listen."},
       ]},
     { who:"Dana says",
       frame:"I genuinely do not have the time to babysit another integration.",
       opts:[
-        {tactic:"Time Horizon", line:"Then picture next quarter: either you're still hand-stitching this, or it's run untouched for eight weeks. We do the stitching once.", power:"strong", drop:48,
+        {tactic:"Time Horizon", line:"Fair. How many hours a week does the current setup take? If ours needs more than that by next quarter, don't buy it.", power:"strong", drop:48,
           why:"You made the future cost of doing nothing more vivid than today's friction. That's the whole move."},
-        {tactic:"Feature Dump", line:"Our integration's really smooth though — tons of connectors out of the box.", power:"weak", drop:6,
+        {tactic:"Feature Dump", line:"That's why we put so much into the integration. It connects to most of what you use and the docs are really clear.", power:"weak", drop:6,
           why:"She asked about time and effort. You answered with a brochure."},
-        {tactic:"Overpromise", line:"It's literally one click — zero work on your end, ever.", power:"back", drop:-11,
+        {tactic:"Overpromise", line:"You won't have to. It's one click to set up and there's no work on your side after that, ever.", power:"back", drop:-11,
           why:"A founder hears 'zero work, ever' as 'this person has never shipped software.'"},
       ]},
   ]
@@ -439,32 +439,32 @@ const DEALS = [
     { who:"He says",
       frame:"I've sat through forty of these. They all sound exactly the same.",
       opts:[
-        {tactic:"Agree & Amplify", line:"They do. So I'll skip pretending mine's special — give me the one thing the other thirty-nine couldn't answer. I'll answer it or I'll leave.", power:"strong", drop:50,
+        {tactic:"Agree & Amplify", line:"They do. What's one question the other thirty-nine couldn't answer?", power:"strong", drop:50,
           why:"You agreed with the criticism and bet your credibility on a single question. Nothing disarms a wall like joining its side first."},
-        {tactic:"Protest", line:"I promise you this one's actually different.", power:"weak", drop:4,
-          why:"'This one's different' is what all forty said. You just joined the pattern."},
-        {tactic:"Flatter", line:"But you clearly get this more than most people I talk to.", power:"back", drop:-14,
+        {tactic:"Protest", line:"I get that. Can I show you why this one's different?", power:"weak", drop:4,
+          why:"All forty of them said this one was different. You're now number forty-one."},
+        {tactic:"Flatter", line:"Then you'll spot what's good about it faster than anyone here.", power:"back", drop:-14,
           why:"Transparent flattery to a skeptic confirms you're running a script."},
       ]},
     { who:"He says",
       frame:"So what's the catch? There's always a catch.",
       opts:[
-        {tactic:"Reframe the Word", line:"There's always a tradeoff — not a catch. Tell me what you'd consider an unacceptable one and I'll tell you straight if we cross it.", power:"strong", drop:46,
+        {tactic:"Reframe the Word", line:"There's a tradeoff. Tell me which one you couldn't live with, and I'll tell you if we have it.", power:"strong", drop:46,
           why:"You reframed 'catch' (deception) into 'tradeoff' (honesty), then handed him the terms. Control through candor."},
-        {tactic:"Deny", line:"No catch at all, totally straightforward, I promise.", power:"weak", drop:5,
-          why:"'No catch' is the catchphrase of every catch. His alarm just got louder."},
-        {tactic:"Joke It Off", line:"Ha — the catch is you'll love it too much!", power:"back", drop:-12,
+        {tactic:"Deny", line:"There isn't one. Would you like to read the contract?", power:"weak", drop:5,
+          why:"He asked for the downside and you said there isn't one. Now he trusts the rest less."},
+        {tactic:"Joke It Off", line:"The only catch is that you'll wish you'd found us sooner.", power:"back", drop:-12,
           why:"Deflecting a trust question with a joke reads as dodging it."},
       ]},
     { who:"He says",
       frame:"Give me one good reason I shouldn't just walk out right now.",
       opts:[
-        {tactic:"Higher Frame", line:"Because walking costs you nothing today, and the exact problem that put you in this room costs you every day you don't. Five more minutes — worst case, you were right about me.", power:"strong", drop:52,
+        {tactic:"Higher Frame", line:"Leaving is free. The problem that brought you here isn't. Give me five minutes to be wrong about it.", power:"strong", drop:52,
           why:"You raised the frame to his real motive and made staying the low-risk choice. The exit now costs more than the meeting."},
-        {tactic:"Beg", line:"Just give me five minutes, please — that's all I'm asking.", power:"weak", drop:4,
+        {tactic:"Beg", line:"I'd only need five more minutes. I came a long way for this, and I'd really appreciate the chance to finish.", power:"weak", drop:4,
           why:"Neediness is read instantly. You handed him the high-value exit on a plate."},
-        {tactic:"Threaten Exit", line:"Fine — walk. Your loss.", power:"back", drop:-18,
-          why:"An ego flare in front of the room torches your standing with everyone watching, not just him."},
+        {tactic:"Threaten Exit", line:"That's up to you. Plenty of people in this room want to hear it, and I'd rather spend the time on them.", power:"back", drop:-18,
+          why:"You picked a fight with him in front of the room. Everyone watching saw it."},
       ]},
   ]
 },
@@ -476,31 +476,31 @@ const DEALS = [
     { who:"Eleanor says",
       frame:"I'm not interested in your product. I'm interested in whether you understand my business.",
       opts:[
-        {tactic:"Higher Frame", line:"Then let's not talk product. Tell me the number on your desk that's keeping you up — and I'll tell you whether I'm worth the rest of this meeting.", power:"strong", drop:48,
+        {tactic:"Higher Frame", line:"Then I'll leave the product out of it. Which number on your desk worries you most right now?", power:"strong", drop:48,
           why:"You abandoned the pitch for her actual frame: competence over features. You answered the question she really asked."},
-        {tactic:"Pivot to Demo", line:"Let me just show you what it does — you'll see the fit immediately.", power:"weak", drop:6,
+        {tactic:"Pivot to Demo", line:"Can I show you? Two minutes and you'll see how it fits.", power:"weak", drop:6,
           why:"She told you she doesn't care what it does. You proved you weren't listening."},
-        {tactic:"Generic Homage", line:"I've done my homework — you're a real leader in this space.", power:"back", drop:-14,
+        {tactic:"Generic Homage", line:"I've read a lot about you and what you've built here. You're a real leader in this space, and it shows.", power:"back", drop:-14,
           why:"Vague flattery to a sharp operator signals you did not, in fact, do the homework."},
       ]},
     { who:"Eleanor says",
       frame:"Everyone who sits in that chair tells me they're different. Convince me you're not wasting my time.",
       opts:[
-        {tactic:"Underclaim", line:"I might be. I'll know in two questions — and so will you. That's faster than the people who promise upfront that they're not.", power:"strong", drop:50,
+        {tactic:"Underclaim", line:"I might be wasting it. Give me two questions and we'll both know.", power:"strong", drop:50,
           why:"You underclaimed against the room — which only the genuinely confident do. The honesty buys the two questions."},
-        {tactic:"Overclaim", line:"I guarantee this will be the most valuable meeting of your week.", power:"weak", drop:5,
+        {tactic:"Overclaim", line:"I can promise this will be the most useful meeting you have this week, and I'm happy to be held to that.", power:"weak", drop:5,
           why:"A big promise to a connoisseur of big promises. You became the chair."},
-        {tactic:"Name-Drop", line:"I've closed three of your competitors, so I think we're fine.", power:"back", drop:-13,
+        {tactic:"Name-Drop", line:"Three of your competitors sat where you're sitting and signed, so I think we'll be fine once you've seen it.", power:"back", drop:-13,
           why:"Bragging about her rivals tells her you'll trade her secrets next. Trust frame collapsed."},
       ]},
     { who:"Eleanor says",
       frame:"Alright. You have my attention. Now don't blow it.",
       opts:[
-        {tactic:"Assume the Close", line:"Then I won't fill it with a pitch. Here's the one decision in front of you, here's the cost of each side, and here's where I'd sign if I were you. Your move.", power:"strong", drop:62,
+        {tactic:"Assume the Close", line:"There's one decision here. I'll give you the cost of each side and tell you which I'd choose. Then it's yours.", power:"strong", drop:62,
           why:"Earned attention spent on a clean decision, not more selling. You closed by handing her the pen."},
-        {tactic:"Keep Pitching", line:"Amazing — so let me walk you through all the features now…", power:"weak", drop:8,
+        {tactic:"Keep Pitching", line:"Thank you, I won't. Let me start with an overview and then take you through the main features one at a time.", power:"weak", drop:8,
           why:"You won the attention and instantly spent it on noise."},
-        {tactic:"Get Nervous", line:"Okay — um — where do I even start, there's so much…", power:"back", drop:-10,
+        {tactic:"Get Nervous", line:"Okay, great. There's so much to cover that I'm not sure where to start, so stop me if I go too fast.", power:"back", drop:-10,
           why:"Visible nerves at the goal line price you as someone who can't carry the account."},
       ]},
   ]
@@ -645,7 +645,7 @@ function loadObjection(){
     const opt=o.opts[oi];
     const b=document.createElement('button');
     b.className='opt dealing'; b.style.animationDelay=(i*70+120)+'ms';
-    b.innerHTML=`<div class="tactic"><span class="dot"></span>${opt.tactic}</div><div class="line">${opt.line}</div>`;
+    b.innerHTML=`<div class="tactic" aria-hidden="true"><span class="dot"></span>${String.fromCharCode(65+i)}</div><div class="line">${opt.line}</div>`;
     b.onmouseenter=()=>{ if(!locked) sndTick(); };
     b.onclick=()=>choose(opt,b);
     hand.appendChild(b);
@@ -727,7 +727,7 @@ function showDebrief(opt){
     <div class="why">${opt.why}</div>`;
   const cont=document.createElement('button'); cont.className='btn';
   cont.textContent = closed ? 'Close the deal →' : (lastObj ? 'See how it landed →' : 'Next objection →');
-  cont.onclick=()=>advance();
+  cont.onclick=()=>{ if(cont.disabled) return; cont.disabled=true; advance(); };
   d.appendChild(cont);
   hand.innerHTML=''; hand.appendChild(d);
 }
@@ -763,7 +763,7 @@ function updateCombo(reset,bump){
 /* ---- round end ---- */
 function endRound(closed){
   if(closed) sndClose(); else sndFail();
-  if(closed){ const bonus=Math.round((resistance===0?1:1)* (200)); rep+=200; }
+  if(closed){ rep+=200; }
   const d=DEALS[dealIdx];
   $('roundScreen').className='screen';
   $('roundEyebrow').textContent = closed? 'Deal closed' : 'They walked';
@@ -779,7 +779,9 @@ function endRound(closed){
   DEALS.forEach((_,i)=>{ const dd=document.createElement('div');
     dd.className='pdot '+(i<dealIdx+(closed?1:0)?'done': i===dealIdx?'cur':''); dots.appendChild(dd); });
   $('roundNext').style.display = closed? 'block':'none';
+  $('roundNext').disabled=false;
   $('roundRetry').style.display = closed? 'none':'block';
+  $('roundRetry').disabled=false;
   $('roundNext').textContent = (closed && dealIdx>=DEALS.length-1)? 'Final result →':'Next prospect →';
   show('roundScreen');
 }
@@ -793,11 +795,15 @@ function closingLine(i){
 }
 
 $('roundNext').onclick=()=>{
+  const b=$('roundNext'); if(b.disabled) return; b.disabled=true;
   hide('roundScreen');
   if(dealIdx>=DEALS.length-1){ winGame(); }
   else { dealIdx++; loadDeal(); }
 };
-$('roundRetry').onclick=()=>{ hide('roundScreen'); loadDeal(); };
+$('roundRetry').onclick=()=>{
+  const b=$('roundRetry'); if(b.disabled) return; b.disabled=true;
+  hide('roundScreen'); loadDeal();
+};
 
 function winGame(){
   $('game').style.display='none';
