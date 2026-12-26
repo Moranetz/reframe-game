@@ -1,43 +1,21 @@
-# REFRAME
+# Reframe
 
-A training duel for closers. A prospect throws an objection — their *frame*. Your job isn't to argue it. It's to **reframe** it.
+A browser game for practising sales objections. A buyer objects, you choose one of three answers, and then you see which tactic you used and why it worked or didn't.
 
-Single self-contained HTML file. No build, no dependencies. Open `index.html` and take the meeting.
+Open `index.html` to play. It is one file with nothing to install.
 
-## The loop
+## How a round works
 
-A prospect throws an objection (their frame). You get three answers. The **named tactic** behind each one shows after you choose, so the label can't give it away. Land a strong one and their frame shatters — resistance drops. Pick a weak one and it stalls. Pick a backfire and resistance climbs. Drop resistance to zero to close. Four prospects, escalating from a price-anchored procurement VP to a calm C-suite whale.
+Each buyer starts with some resistance. A strong answer lowers it, a weak one barely moves it, and a bad one raises it. Get it to zero and the deal closes. There are four buyers and twelve objections.
 
-The wrong answers aren't filler — they're the seductive-but-wrong moves (cave on price, manufacture urgency, name-drop) so you learn to feel the difference. After every pick, a one-line debrief tells you *why* it worked or failed.
+The bad answers are the tempting ones, such as cutting the price or inventing a deadline. The tactic's name stays hidden until you choose, so the label can't give the answer away.
 
-## The tactics you practice
-
-Reframe the Cost · Higher Frame · Flip to Question · Contrast Frame · Agree & Redirect · Agree & Amplify · Time Horizon · Reframe the Word · Underclaim · Assume the Close.
-
-## The feel
-
-- Frame card slams in, then idle-floats
-- Strong pick → shard + gold particle burst, screenshake that scales with combo, gold flash, rolling resistance number
-- Combo system — consecutive strong reframes multiply the resistance drop and raise the audio pitch
-- Backfire → crimson flash, card recoil, combo shatter
-- Synthesized WebAudio throughout (no asset files)
-- Near-black surface, layered warm radial light, film grain, weight-200 tabular numerals, gold accent + crimson danger state
-
-## Run it
-
-```
-open index.html
-```
-
-## Roadmap
-
-- [ ] **Reskin** — a brighter "boardroom daylight" look, plus a Balatro-arcade register, as selectable themes
-- [ ] **Open-input mode** — type your own reframe, scored against the tactics (requires an LLM)
-- [ ] **Tactic glossary screen** — a reference card for each named move so it works as a standalone practice tool
-- [ ] **More prospects** — expand beyond the four, with branching difficulty
-- [ ] **Run stats** — track close rate and best combo across sessions
-- [ ] **Haptics + sound polish** — Web Vibration API on mobile; richer multi-note reward on high combos
+The strong and weak answers are my judgment. They haven't been tested on real sales calls.
 
 ## If you change the answers
 
-Run `node check.js index.html`. It fails if the best answer is the longest, middle or shortest one in more than half the rounds.
+```bash
+node check.js index.html
+```
+
+This fails if the best answer is the longest, middle or shortest one in more than half the rounds. In the current set it is the longest 4 times, the middle one 5 times and the shortest 3 times.
