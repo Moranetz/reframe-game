@@ -1,7 +1,5 @@
 # Reframe
 
-A wrong answer only teaches you something if you were tempted by it.
-
 A buyer says you're the most expensive option. One reply offers to come down, and it sounds kind: "there's room to move on it, so tell me where it needs to land." In the game that makes the buyer harder to win. A reply that would never cross your mind couldn't show you anything about yourself.
 
 There are four buyers and twelve objections, with three replies each. You see the tactic's name only after you've chosen, so the label can't give it away. Length can be a clue as well, because the best answer in a quiz is often the longest. A small check fails if the best reply is the longest, middle or shortest one in more than half the rounds.
